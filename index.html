@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Landing Bono 100%</title>
+  <style>
+    body, html { margin:0; padding:0; height:100%; width:100%; background:#000; font-family:Arial, sans-serif; color:#fff; }
+    .hero { position:relative; height:100vh; width:100%; background:center/contain no-repeat; background-color:#000; overflow:hidden; }
+    .hero::after { content:""; position:absolute; inset:0; background:radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%); mix-blend-mode:screen; pointer-events:none; }
+    .cta-btn { position:fixed; right:20px; bottom:20px; background:#25D366; border-radius:50%; padding:12px; box-shadow:0 6px 14px rgba(0,0,0,0.45); z-index:50; cursor:pointer; border:0; }
+    .cta-btn img { width:56px; height:56px; display:block; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.65); display:flex; align-items:center; justify-content:center; z-index:1000; }
+    .modal { background:#111; padding:20px; border-radius:10px; width:min(420px, 92%); box-shadow:0 10px 30px rgba(0,0,0,0.6); }
+    .modal h3 { margin:0 0 10px 0; font-size:18px; }
+    .modal p { margin:0 0 12px 0; font-size:14px; color:#ddd; }
+    .modal input { width:100%; padding:10px; border-radius:6px; border:1px solid #333; margin-bottom:10px; background:#000; color:#fff; }
+    .modal .row { display:flex; gap:8px; }
+    .btn { padding:10px 14px; border-radius:8px; border:0; cursor:pointer; }
+    .btn.confirm { background:#2ecc71; color:#fff; }
+    .btn.cancel { background:#444; color:#fff; }
+    .small { font-size:12px; color:#bbb; margin-top:8px; }
+    .disabled { opacity:0.6; pointer-events:none; }
+  </style>
+  <script>
+    !function(f,b,e,v,n,t,s){
+      if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+      s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)
+    }(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '795695526536562');
+    fbq('track', 'PageView');
+  </script>
+</head>
+<body>
+  <div class="hero" id="hero"></div>
+  <button id="waButton" class="cta-btn" aria-label="Enviar WhatsApp">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp">
+  </button>
+  <div id="confirmModal" style="display:none;">
+    <div class="modal-backdrop" id="backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <h3 id="modalTitle">Confirmá tu envío a WhatsApp</h3>
+        <p>Para evitar clicks accidentales o bots, escribí la palabra <strong>QUIERO</strong> y luego presioná "Confirmar".</p>
+        <input id="confirmInput" type="text" placeholder="Escribe QUIERO para confirmar" autocomplete="off" />
+        <div class="row">
+          <button id="confirmBtn" class="btn confirm disabled" disabled>Confirmar</button>
+          <button id="cancelBtn" class="btn cancel">Cancelar</button>
+        </div>
+        <div class="small" id="modalNote"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      const WA_URL = "https://wa.me/542236050469?text=Quiero%20reclamar%20mi%20bono%20del%20100%25";
+      const COOLDOWN_SECONDS = 300;
+      const CONFIRM_CODE = "QUIERO";
+      const STORAGE_KEY = "wa_confirm_last_ts";
+      const waButton = document.getElementById('waButton');
+      const modal = document.getElementById('confirmModal');
+      const backdrop = document.getElementById('backdrop');
+      const confirmInput = document.getElementById('confirmInput');
+      const confirmBtn = document.getElementById('confirmBtn');
+      const cancelBtn = document.getElementById('cancelBtn');
+      const modalNote = document.getElementById('modalNote');
+      function withinCooldown(){
+        try { const last=parseInt(localStorage.getItem(STORAGE_KEY)||"0",10); if(!last) return false; return (Date.now()-last)/1000<COOLDOWN_SECONDS; }catch(e){return false;}
+      }
+      function setCooldown(){ try{ localStorage.setItem(STORAGE_KEY,String(Date.now())); }catch(e){} }
+      function openModal(){
+        if(withinCooldown()){ alert("Ya se confirmó recientemente. Esperá unos minutos."); return; }
+        modal.style.display="block"; confirmInput.value=""; confirmBtn.disabled=true; confirmBtn.classList.add('disabled');
+        modalNote.textContent=""; confirmInput.focus();
+      }
+      function closeModal(){ modal.style.display="none"; }
+      confirmInput.addEventListener('input',function(){ const v=this.value.trim().toUpperCase(); if(v===CONFIRM_CODE){confirmBtn.disabled=false;confirmBtn.classList.remove('disabled');} else {confirmBtn.disabled=true;confirmBtn.classList.add('disabled');}});
+      function safeOpen(e){ if(e && e.isTrusted===false) return; openModal(); }
+      confirmBtn.addEventListener('click',function(ev){ if(ev.isTrusted===false){modalNote.textContent="Acción bloqueada.";return;} try{ fbq('track','Contact'); }catch(err){} setCooldown(); window.open(WA_URL,"_blank"); closeModal(); });
+      cancelBtn.addEventListener('click',closeModal);
+      backdrop.addEventListener('click',function(ev){ if(ev.target===backdrop) closeModal(); });
+      waButton.addEventListener('click',safeOpen);
+    })();
+  </script>
+  <noscript>
+    <div style="position:fixed;right:20px;bottom:20px;z-index:60;">
+      <a href="https://wa.me/542236050469?text=Quiero%20reclamar%20mi%20bono%20del%20100%25" target="_blank" style="display:inline-block;background:#25D366;color:#fff;padding:12px;border-radius:8px;text-decoration:none;">Abrir WhatsApp</a>
+    </div>
+  </noscript>
+</body>
+</html>
